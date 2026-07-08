@@ -45,6 +45,9 @@ For local development, keep using `.env`.
 ## Important Deployment Limitation
 
 Because private PDFs and the local Chroma database are ignored, a fresh
-Streamlit Cloud deployment will start with no indexed documents. You will need
-to add a document-upload workflow later, connect external storage, or intentionally
-commit only non-confidential sample documents.
+Streamlit Cloud deployment starts with no indexed documents. Use the sidebar PDF
+uploader, then click **Upload and index PDFs** to build a session-local index.
+
+The uploaded PDFs and Chroma index are stored on the running Streamlit instance,
+not in GitHub. If the app restarts, upload and index the PDFs again unless you
+later connect persistent external storage.

@@ -139,12 +139,17 @@ streamlit run src/app.py
 The app includes:
 
 - Current indexed chunk count
-- A re-index button
+- PDF upload and indexing controls
+- A re-index button for PDFs already saved in `docs/`
 - Question input
 - Retrieved chunk, detail-level, and output-length controls
 - Answer output
 - Source references
 - Retrieved context excerpts for traceability
+
+For Streamlit Cloud, upload PDFs from the sidebar and click **Upload and index
+PDFs**. The uploaded files and vector index live in the running app session; do
+not commit private PDFs or generated Chroma files to GitHub.
 
 ## Generate Evaluation Datasets
 

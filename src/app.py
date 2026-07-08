@@ -2,11 +2,39 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import re
+
 import streamlit as st
 
 from ingest import ingest_documents
 from query import FALLBACK_ANSWER, ask_question, count_indexed_chunks
-from config import get_max_output_tokens, get_temperature
+from config import DOCS_DIR, ensure_project_dirs, get_max_output_tokens, get_temperature
+
+
+def safe_pdf_name(file_name: str) -> str:
+    """Return a safe local PDF file name while preserving readable names."""
+    name = Path(file_name).name
+    stem = Path(name).stem or "uploaded_spec"
+    safe_stem = re.sub(r"[^A-Za-z0-9._ -]+", "_", stem).strip(" ._")
+    return f"{safe_stem or 'uploaded_spec'}.pdf"
+
+
+def save_uploaded_pdfs(uploaded_files, replace_existing: bool) -> list[Path]:
+    """Persist uploaded PDFs into docs/ for indexing."""
+    ensure_project_dirs()
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if replace_existing:
+        for pdf_path in DOCS_DIR.glob("*.pdf"):
+            pdf_path.unlink()
+
+    saved_paths: list[Path] = []
+    for uploaded_file in uploaded_files:
+        target_path = DOCS_DIR / safe_pdf_name(uploaded_file.name)
+        target_path.write_bytes(uploaded_file.getbuffer())
+        saved_paths.append(target_path)
+    return saved_paths
 
 
 st.set_page_config(
@@ -23,6 +51,30 @@ with st.sidebar:
         st.metric("Indexed chunks", indexed_chunks)
     else:
         st.info("No indexed documents found.")
+
+    uploaded_pdfs = st.file_uploader(
+        "Upload specification PDFs",
+        type=["pdf"],
+        accept_multiple_files=True,
+        help="Upload PDFs, then build an index for this app session.",
+    )
+    replace_existing = st.checkbox(
+        "Replace existing PDFs before indexing",
+        value=False,
+        help="Use this when you want the index to contain only the newly uploaded PDFs.",
+    )
+    if st.button("Upload and index PDFs", disabled=not uploaded_pdfs):
+        with st.spinner("Saving uploaded PDFs and building the index..."):
+            try:
+                saved_paths = save_uploaded_pdfs(uploaded_pdfs, replace_existing)
+                chunk_count = ingest_documents()
+            except Exception as exc:
+                st.error(f"Upload/indexing failed: {exc}")
+            else:
+                st.success(
+                    f"Saved {len(saved_paths)} PDF(s) and indexed {chunk_count} chunks."
+                )
+                st.rerun()
 
     if st.button("Re-index documents", type="primary"):
         with st.spinner("Indexing PDFs from docs/..."):

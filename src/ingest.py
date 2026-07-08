@@ -206,11 +206,11 @@ def index_chunks(chunks: list[Document]) -> None:
             time.sleep(delay_seconds)
 
 
-def ingest_documents() -> int:
+def ingest_documents(docs_dir: Path = DOCS_DIR) -> int:
     """Build the persistent Chroma index and return the number of indexed chunks."""
     ensure_project_dirs()
 
-    pdf_files = find_pdf_files()
+    pdf_files = find_pdf_files(docs_dir)
     documents = load_pdfs(pdf_files)
     chunks = split_documents(documents)
 
