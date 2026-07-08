@@ -1,0 +1,12 @@
+langchain
+langchain-openai
+langchain-ollama
+langchain-google-genai
+langchain-chroma
+langchain-text-splitters
+chromadb
+pypdf
+streamlit
+python-dotenv
+ragas
+rapidfuzz
